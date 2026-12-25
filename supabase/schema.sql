@@ -1,7 +1,7 @@
 -- ==========================================================================
 --  Supabase schema — run in the Supabase SQL editor of EACH project.
---  Portable: no owner-specific data here, only structure.  Re-run this on the
---  new owner's fresh Supabase project during migration (see MIGRATION.md).
+--  Portable & idempotent: create table if not exists; drop-then-create for
+--  policies. Re-run safely on a fresh Supabase project (see MIGRATION.md).
 -- ==========================================================================
 
 -- Products / subscription tiers offered on the site.
@@ -46,12 +46,81 @@ create table if not exists public.subscriptions (
   created_at        timestamptz not null default now()
 );
 
--- Row Level Security. Enable, then add policies appropriate to your auth model.
+-- Booking requests from the /book page.
+create table if not exists public.bookings (
+  id            uuid primary key default gen_random_uuid(),
+  client_id     uuid,
+  name          text,
+  email         text,
+  preferred_at  timestamptz,
+  note          text,
+  status        text default 'requested',
+  created_at    timestamptz default now()
+);
+
+-- Intake questionnaires submitted before a consultation.
+create table if not exists public.intake_forms (
+  id            uuid primary key default gen_random_uuid(),
+  client_id     uuid,
+  name          text,
+  email         text,
+  goals         text,
+  habits        text,
+  restrictions  text,
+  activity      text,
+  notes         text,
+  payload       jsonb,
+  created_at    timestamptz default now()
+);
+
+-- Educational materials (library). Some are premium (subscribers only).
+create table if not exists public.materials (
+  id            uuid primary key default gen_random_uuid(),
+  slug          text unique,
+  title         text,
+  description   text,
+  body          text,
+  is_premium    boolean default false,
+  created_at    timestamptz default now()
+);
+
+-- Seed materials (2 free, 1 premium). Idempotent via ON CONFLICT.
+insert into public.materials (slug, title, description, body, is_premium) values
+  (
+    'balanced-plate',
+    'Метод сбалансированной тарелки',
+    'Простой ориентир для состава приёма пищи без подсчёта калорий.',
+    'Разделите тарелку: половина — овощи и зелень, четверть — источник белка, четверть — сложные углеводы, плюс немного полезных жиров. Это не жёсткое правило, а спокойный ориентир на каждый день.',
+    false
+  ),
+  (
+    'gentle-habits',
+    'Маленькие шаги в привычках питания',
+    'Как менять рацион постепенно, без запретов и чувства вины.',
+    'Выберите одну привычку на пару недель — например, стакан воды до завтрака или овощи в каждый обед. Небольшие устойчивые изменения работают лучше резких ограничений.',
+    false
+  ),
+  (
+    'premium-meal-planning',
+    'Шаблон недельного планирования (премиум)',
+    'Пошаговый шаблон планирования меню и списка покупок на неделю.',
+    'Премиальный материал для подписчиков: структура планирования рациона на неделю, готовые чек-листы, шаблоны списка покупок и примеры сбалансированных дней. Материал носит информационный характер и не заменяет консультацию врача.',
+    true
+  )
+on conflict (slug) do nothing;
+
+-- ==========================================================================
+--  Row Level Security. Enabled ONLY on clients and subscriptions.
+--  materials / bookings / intake_forms are read/written server-side via the
+--  service-role key (which bypasses RLS), so RLS is intentionally left off.
+-- ==========================================================================
 alter table public.clients enable row level security;
 alter table public.subscriptions enable row level security;
 
--- Example: a signed-in user can read only their own client row.
-create policy if not exists "clients self read"
+-- A signed-in user can read only their own client row.
+-- (CREATE POLICY has no IF NOT EXISTS, so drop-then-create for idempotency.)
+drop policy if exists "clients self read" on public.clients;
+create policy "clients self read"
   on public.clients for select
   using (auth.uid() = auth_user_id);
 
