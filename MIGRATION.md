@@ -80,6 +80,7 @@ NEXT_PUBLIC_BRAND_NAME          → her brand
 NEXT_PUBLIC_SUPABASE_URL        → her Supabase project
 NEXT_PUBLIC_SUPABASE_ANON_KEY   → her Supabase
 SUPABASE_SERVICE_ROLE_KEY       → her Supabase
+ADMIN_USER_IDS                  → her user id in her Supabase (empty = dashboard closed)
 PAYMENT_PROVIDER                → bepaid (was mock)
 PAYMENT_MODE                    → live (after go-live)
 BEPAID_SHOP_ID / SECRET_KEY / WEBHOOK_SECRET → her merchant account

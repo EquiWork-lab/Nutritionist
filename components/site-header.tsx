@@ -42,6 +42,8 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
+    // The cookie is only readable after mount; reading it during render would break hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocaleState(readLocaleCookie());
     const onScroll = (): void => setScrolled(window.scrollY > 24);
     onScroll();

@@ -110,18 +110,9 @@ insert into public.materials (slug, title, description, body, is_premium) values
 on conflict (slug) do nothing;
 
 -- ==========================================================================
---  Row Level Security. Enabled ONLY on clients and subscriptions.
---  materials / bookings / intake_forms are read/written server-side via the
---  service-role key (which bypasses RLS), so RLS is intentionally left off.
+--  Row Level Security. After this file, ALSO run supabase/rls-stage1.sql: it
+--  closes bookings and intake_forms and removes direct access for the public
+--  API roles. The server uses the service-role key, which bypasses RLS.
 -- ==========================================================================
 alter table public.clients enable row level security;
 alter table public.subscriptions enable row level security;
-
--- A signed-in user can read only their own client row.
--- (CREATE POLICY has no IF NOT EXISTS, so drop-then-create for idempotency.)
-drop policy if exists "clients self read" on public.clients;
-create policy "clients self read"
-  on public.clients for select
-  using (auth.uid() = auth_user_id);
-
--- Server-side writes use the service-role key, which bypasses RLS.

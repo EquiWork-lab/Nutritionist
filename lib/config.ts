@@ -14,6 +14,11 @@ export const config = {
     anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
     serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
   },
+  // Server-only: undefined in the browser bundle (no NEXT_PUBLIC_ prefix).
+  admin: {
+    userIds: process.env.ADMIN_USER_IDS ?? "",
+    emails: process.env.ADMIN_EMAILS ?? "",
+  },
   payments: {
     provider: (process.env.PAYMENT_PROVIDER ?? "mock").toLowerCase(),
     mode: (process.env.PAYMENT_MODE ?? "test").toLowerCase(),

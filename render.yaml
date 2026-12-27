@@ -19,6 +19,8 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      - key: ADMIN_USER_IDS
+        sync: false
       - key: PAYMENT_PROVIDER
         value: mock
       - key: PAYMENT_MODE

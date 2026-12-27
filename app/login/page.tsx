@@ -16,8 +16,6 @@ const copy = {
     password: "Пароль",
     submit: "Войти",
     submitting: "Входим…",
-    noAccount: "Нет аккаунта?",
-    signup: "Зарегистрироваться",
   },
   en: {
     back: "← Back home",
@@ -28,8 +26,6 @@ const copy = {
     password: "Password",
     submit: "Sign in",
     submitting: "Signing in…",
-    noAccount: "No account?",
-    signup: "Sign up",
   },
 } as const;
 
@@ -106,13 +102,6 @@ export default function Login() {
         </button>
         {error && <p className="text-sm text-red-600">{error}</p>}
       </form>
-
-      <p className="mt-6 text-sm text-[var(--color-graphite)]/70">
-        {t.noAccount}{" "}
-        <Link href="/signup" className="text-[var(--color-sage-dark)] underline">
-          {t.signup}
-        </Link>
-      </p>
     </main>
   );
 }

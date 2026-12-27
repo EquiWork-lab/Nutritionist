@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireOwner } from "@/lib/auth";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 
 const ALLOWED_STATUS = ["lead", "active", "paused", "churned"] as const;
@@ -12,6 +13,7 @@ function normalizeStatus(value: string): ClientStatus {
 
 /** Update a client's status and notes. Safe: no-op unless admin configured. */
 export async function updateClient(id: string, formData: FormData): Promise<void> {
+  await requireOwner();
   if (!isAdminConfigured()) return;
   if (!id) return;
 

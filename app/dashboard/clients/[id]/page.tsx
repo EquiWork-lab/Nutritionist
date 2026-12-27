@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { isSupabaseConfigured } from "@/lib/config";
+import { notFound } from "next/navigation";
+import { requireOwner } from "@/lib/auth";
 import { getLocale, type Locale } from "@/lib/i18n";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { updateClient } from "./actions";
 
@@ -133,14 +132,7 @@ export default async function ClientDetail({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  // Protect the route when auth is configured.
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) redirect("/login");
-  }
+  await requireOwner();
 
   const locale: Locale = await getLocale();
   const t = copy[locale];
